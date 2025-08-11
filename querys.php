@@ -1,165 +1,392 @@
 <?php
 
-require_once 'conexao.php'; // Define $conn global
+require_once 'conexao.php'; // ou onde estiver sua conexão
 
-$funcao = isset($_GET['func']) ? $_GET['func'] : null;
+$funcao = $_GET['func'] ?? null;
 
 switch ($funcao) {
     case 'Auth':
-        $args = isset($_GET['args']) ? $_GET['args'] : '';
+        $args = $_GET['args'] ?? '';
         $split_values = explode(',', $args);
         $email = $split_values[0];
-        $senha = $split_values[1];
-        echo authUser($email, $senha);
+        $senha= $split_values[1];
+
+        echo (authUser($conn, $email, $senha));
         break;
-
     case 'updateFunc':
-        $id = isset($_GET['id']) ? $_GET['id'] : null;
-        $nome = isset($_GET['nome']) ? $_GET['nome'] : null;
-        $email = isset($_GET['email']) ? $_GET['email'] : null;
-        $senha = isset($_GET['senha']) ? $_GET['senha'] : '';
-        $funcao = isset($_GET['funcao']) ? $_GET['funcao'] : null;
-        $status = isset($_GET['status']) ? $_GET['status'] : null;
-
+        // Pegando os parâmetros recebidos por GET
+        $id = $_GET['id'] ?? null;
+        $nome = $_GET['nome'] ?? null;
+        $email = $_GET['email'] ?? null;
+        $senha = $_GET['senha'] ?? ''; // senha pode ser opcional
+        $funcao = $_GET['funcao'] ?? null;
+        $status = $_GET['status'] ?? null;
+        // Verificação simples
         if (!$id || !$nome || !$email || !$funcao || $status === null) {
             echo json_encode(["erro" => "Parâmetros incompletos"]);
             exit;
         } else {
-            echo attUser($id, $nome, $email, $funcao, $status);
+            echo (attUser($conn, $id, $nome, $email, $funcao, $status));
         }
         break;
-
     case 'Comandas':
-        echo getComandasView();
+        echo (getComandasView($conn));
         break;
-
     case 'ComandasFunc':
-        $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-        echo getComandasViewFunc($id);
+        $id = intval($_GET['id'] ?? 0);
+        echo (getComandasViewFunc($conn, $id));
         break;
-
     case 'getFunc':
-        echo getFunc();
+        echo (getFunc($conn));
         break;
-
     case 'getFuncById':
-        $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-        echo getFuncById($id);
+        $id = intval($_GET['id']);
+        echo (getFuncById($conn, $id));
         break;
-
     case 'Pedidos':
-        $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-        echo getPedidosComanda($id);
+        $id = intval($_GET['id'] ?? 0);
+        echo (getPedidosComanda($conn, $id));
         break;
-
     case 'PedidoAlt':
-        $pedidoId = isset($_GET['pedId']) ? intval($_GET['pedId']) : 0;
-        $newStatus = isset($_GET['newStatus']) ? $_GET['newStatus'] : '';
-        echo modificarStatusItemPedido($pedidoId, $newStatus);
+        $pedidoId = intval($_GET['pedId'] ?? 0);
+        $newStatus = $_GET['newStatus'] ?? '';
+        print($pedidoId);
+        print($newStatus);        
+        echo (modificarStatusItemPedido($conn, $pedidoId, $newStatus));
         break;
-
     default:
-        echo json_encode(["erro" => "Função não encontrada"]);
+        # code...
         break;
 }
 
-// === Funções estilo 2010 ===
 
-function authUser($email, $senha) {
-    $email = mysql_real_escape_string($email);
-    $senha = mysql_real_escape_string($senha);
-
-    $sql = "CALL authUser('$email', '$senha')";
-    $res = mysql_query($sql);
-
-    $dados = array();
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+function getComandasView($conn) {
+    header('Content-Type: application/json');
+    
+    // Executar a procedure
+    $query = "CALL comandaView()";
+    
+    if ($stmt = $conn->prepare($query)) {
+    
+        if ($stmt->execute()) {
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function getFunc() {
-    $res = mysql_query("CALL getFunc()");
-    $dados = array();
-
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+function getFunc($conn) {
+    header('Content-Type: application/json');
+    
+    // Executar a procedure
+    $query = "CALL getFunc()";
+    
+    if ($stmt = $conn->prepare($query)) {
+    
+        if ($stmt->execute()) {
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function getFuncById($id) {
-    $id = intval($id);
-    $res = mysql_query("CALL getFuncById($id)");
-    $dados = array();
-
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+function getFuncById($conn, $id) {
+    header('Content-Type: application/json');
+    
+    // Executar a procedure
+    $query = "CALL getFuncById($id)";
+    
+    if ($stmt = $conn->prepare($query)) {
+    
+        if ($stmt->execute()) {
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function getComandasView() {
-    $res = mysql_query("CALL comandaView()");
-    $dados = array();
-
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+function getComandasViewFunc($conn, $id) {
+    header('Content-Type: application/json');
+    
+    // Executar a procedure
+    $query = "CALL comandaViewFunc($id)";
+    
+    if ($stmt = $conn->prepare($query)) {
+    
+        if ($stmt->execute()) {
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function getComandasViewFunc($id) {
-    $id = intval($id);
-    $res = mysql_query("CALL comandaViewFunc($id)");
-    $dados = array();
 
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+
+function attUser($conn, $id, $nome, $email, $funcao, $status) {
+    header('Content-Type: application/json');
+
+    // Executar a procedure
+    $id = intval($id); // força ser inteiro
+    $query = "CALL AtualizarFuncionario($id, $nome, $email, $funcao, $status)"; // define a query e passa dependencias
+
+    if ($stmt = $conn->prepare($query)) { // Verica se a query esta pronta
+    
+        if ($stmt->execute()) { // Verifica se a execucao resultou em algo
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function getPedidosComanda($id) {
-    $id = intval($id);
-    $res = mysql_query("CALL pedidosComanda($id)");
-    $dados = array();
+function authUser($conn, $email, $senha) {
+    header('Content-Type: application/json');
 
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+    $query = "CALL authUser(?, ?)"; // define a query e passa dependencias
+
+    if ($stmt = $conn->prepare($query)) { // Verica se a query esta pronta
+        $stmt->bind_param("ss", $email, $senha);
+        if ($stmt->execute()) { // Verifica se a execucao resultou em algo
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function attUser($id, $nome, $email, $funcao, $status) {
-    $id = intval($id);
-    $nome = mysql_real_escape_string($nome);
-    $email = mysql_real_escape_string($email);
-    $funcao = mysql_real_escape_string($funcao);
-    $status = intval($status);
-
-    $sql = "CALL AtualizarFuncionario($id, '$nome', '$email', '$funcao', $status)";
-    $res = mysql_query($sql);
-
-    $dados = array();
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+function getPedidosComanda($conn, $id) {
+    header('Content-Type: application/json');
+    
+    // Executar a procedure
+    $query = "CALL pedidosComanda($id)";
+    
+    if ($stmt = $conn->prepare($query)) {
+    
+        if ($stmt->execute()) {
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
 
-function modificarStatusItemPedido($pedidoId, $novoStatus) {
-    $pedidoId = intval($pedidoId);
-    $novoStatus = mysql_real_escape_string($novoStatus);
 
-    $sql = "CALL modificarStatusItemPedido($pedidoId, '$novoStatus')";
-    $res = mysql_query($sql);
+function modificarStatusItemPedido($conn, $pedidoId, $novoStatus) {
+    header('Content-Type: application/json');
 
-    $dados = array();
-    while ($row = mysql_fetch_assoc($res)) {
-        $dados[] = $row;
+    $query = "CALL modificarStatusItemPedido(?, ?)"; // define a query e passa dependencias
+
+    if ($stmt = $conn->prepare($query)) { // Verica se a query esta pronta
+        $stmt->bind_param("ss", $pedidoId, $novoStatus);
+        if ($stmt->execute()) { // Verifica se a execucao resultou em algo
+            $result = $stmt->result_metadata(); // pega metadados
+    
+            $fields = array();
+            $row = array();
+    
+            while ($field = $result->fetch_field()) {
+                $fields[] = &$row[$field->name];
+            }
+            
+            call_user_func_array(array($stmt, 'bind_result'), $fields);
+    
+            $dados = array();
+            
+            while ($stmt->fetch()) {
+                $linha = array();
+                foreach ($row as $key => $val) {
+                    $linha[$key] = $val;
+                }
+                $dados[] = $linha;
+            }
+            return json_encode($dados);
+        } else {
+            return json_encode(array("erro" => "Erro ao executar procedure."));
+        }   
+    
+        $stmt->close();
+    } else {
+        return json_encode(array("erro" => "Erro na preparação da query."));
     }
-    return json_encode($dados);
+    $conn->close();
 }
-?>
+?> 
