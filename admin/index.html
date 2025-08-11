@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+    <link rel="stylesheet" href="../style/style.css" />
+  </head>
+  <body class="home-body">
+    <nav id="navAdmin" class="hidden">
+      <button class="navButton">&equiv;</button>
+      <div class="nav-logo">Bem vindo <span>Admin</span>!</div>
+      <div class="nav-links">
+        <a href="./">Comandas</a>
+        <a href="./funcionarios.html">Funcionários</a>
+        <a href="#financeiro">Financeiro</a>
+      </div>
+    </nav>
+    <div class="homepage">
+      <div class="homepage-header">
+        <button class="navButton">&equiv;</button>
+        <h1 class="homepage-title">Painel Administrativo</h1>
+        <button class="logout" onclick="window.location.href='../'">
+          Sair
+        </button>
+      </div>
+      <div class="homepage-content">
+        <p class="comanda-header">Comandas</p>
+        <div class="comandas"></div>
+      </div>
+      <div id="meuModal" class="modal">
+        <div class="modal-conteudo">
+          <p id="p_button">
+            <button class="fechar">&times;</button>
+          </p>
+          <div class="tabela-pedidos">
+            <div class="tabela-cabecalho">
+              <div>Item</div>
+              <div>Quantidade</div>
+              <div>Valor Unidade</div>
+              <div>Total</div>
+              <div>Status</div>
+            </div>
+            <div class="tabela-corpo" id="corpoPedidos"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const buttonNavs = document.querySelectorAll(".navButton");
+      const nav = document.getElementById("navAdmin");
+
+      buttonNavs.forEach((button) => {
+        button.addEventListener("click", () => {
+          nav.classList.toggle("show");
+          nav.classList.toggle("hidden");
+        });
+      });
+
+      window.onclick = function (event) {
+        if (
+          nav.classList.contains("show") && // só tenta fechar se estiver aberto
+          !nav.contains(event.target) &&
+          !event.target.classList.contains("navButton")
+        ) {
+          nav.classList.remove("show");
+          nav.classList.add("hidden");
+        }
+      };
+
+      function formatComanda(comandaId, mesa, subtotal, responsavel, status) {
+        // Ponto de partida: <div class="comandas">
+        const containerComandas = document.querySelector(".comandas");
+
+        // Cria o <div class="comanda">
+        const divComandaWrapper = document.createElement("div");
+        divComandaWrapper.className = "comanda";
+
+        // Cria o <div id="comandaX">
+        const divComanda = document.createElement("div");
+        divComanda.id = `comanda${comandaId}`;
+
+        // Cria os elementos <p> com dados
+        const pComanda = document.createElement("p");
+        pComanda.textContent = `Comanda ${comandaId}`;
+
+        const pMesa = document.createElement("p");
+        pMesa.textContent = `Mesa: ${mesa}`;
+
+        const pStatus = document.createElement("p");
+        pStatus.textContent = `Status: ${status}`;
+
+        const pFuncionario = document.createElement("p");
+        pFuncionario.textContent = `Funcionário: ${responsavel}`;
+
+        const pSubtotal = document.createElement("p");
+        pSubtotal.textContent = `Subtotal: R$ ${subtotal.toFixed(2)}`;
+
+        // Adiciona os <p> ao div da comanda
+        divComanda.appendChild(pComanda);
+        divComanda.appendChild(pFuncionario);
+        divComanda.appendChild(pMesa);
+        divComanda.appendChild(pStatus);
+        divComanda.appendChild(pSubtotal);
+
+        // Cria o botão
+        const buttonMore = document.createElement("button");
+        buttonMore.textContent = "Ver detalhes";
+        buttonMore.id = comandaId;
+        buttonMore.className = "abrirModal";
+
+        // Junta tudo dentro do .comanda
+        divComandaWrapper.appendChild(divComanda);
+        divComandaWrapper.appendChild(buttonMore);
+
+        // Adiciona o .comanda dentro do .comandas
+        containerComandas.appendChild(divComandaWrapper);
+      }
+
+      fetch(`../querys.php?func=Comandas`)
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then((data) => {
+          console.log("Data recebida:", data);
+
+          let comandaSubtotal = {};
+
+          data.forEach((produto) => {
+            if (comandaSubtotal[produto.comanda]) {
+              comandaSubtotal[produto.comanda].subtotal += parseFloat(
+                produto.subtotal
+              );
+            } else {
+              comandaSubtotal[produto.comanda] = {
+                subtotal: parseFloat(produto.subtotal),
+                status: produto.status,
+                mesa: produto.mesa,
+                responsavel: produto.responsavel,
+              };
+            }
+          });
+
+          // Chama formatComanda para cada comanda existente
+          for (const comandaId in comandaSubtotal) {
+            const { mesa, subtotal, responsavel, status } =
+              comandaSubtotal[comandaId];
+            formatComanda(comandaId, mesa, subtotal, responsavel, status);
+          }
+          // Adiciona eventos aos botões após criá-los
+          const modal = document.getElementById("meuModal");
+          const botoes = document.querySelectorAll(".abrirModal");
+          const close = document.querySelector(".fechar");
+
+          // Clique no X fecha o modal
+          close.onclick = function () {
+            modal.style.display = "none";
+          };
+
+          // Clique fora do conteúdo fecha o modal
+          window.onclick = function (event) {
+            if (event.target === modal) {
+              modal.style.display = "none";
+            }
+          };
+          botoes.forEach((btn) => {
+            btn.onclick = function () {
+              const comandaId = btn.id; // Pega o ID da comanda a partir do botão clicado
+              modal.style.display = "block";
+
+              fetch(`../querys.php?func=Pedidos&id=${comandaId}`)
+                .then((response) => {
+                  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                  return response.json();
+                })
+                .then((data) => {
+                  console.log("Pedidos recebidos:", data);
+
+                  const tbody = document.getElementById("corpoPedidos");
+                  tbody.innerHTML = ""; // Limpa pedidos anteriores
+
+                  data.forEach((pedido) => {
+                    const row = document.createElement("div");
+                    row.className = "linha-pedido";
+
+                    row.innerHTML = `
+                      <div>${pedido.Item}</div>
+                      <div>${pedido.quantidade}</div>
+                      <div>R$${pedido.valorUnidade}</div>
+                      <div>R$${parseFloat(pedido.total).toFixed(2)}</div>
+                      <div>${pedido.status}</div>
+                    `;
+
+                    tbody.appendChild(row);
+                  });
+                })
+                .catch((err) => console.error("Erro ao buscar pedidos:", err));
+            };
+          });
+        })
+        .catch((err) => console.error("Erro:", err));
+    </script>
+  </body>
+</html>

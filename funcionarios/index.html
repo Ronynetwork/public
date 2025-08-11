@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+    <link rel="stylesheet" href="../style/style.css" />
+  </head>
+  <body class="home-body">
+    <div class="homepage">
+      <div class="homepage-header">
+        <button class="ver-perfil">Ver perfil</button>
+        <h1 class="homepage-title" id="bv">Bem vindo a pagina inicial</h1>
+        <button class="logout" onclick="window.location.href='../'">
+          Sair
+        </button>
+      </div>
+      <div class="homepage-content">
+        <p class="comanda-header">Comandas</p>
+        <div class="comandas"></div>
+      </div>
+      <div id="meuModal" class="modal">
+        <div class="modal-conteudo">
+          <p id="p_button">
+            <button class="fechar">&times;</button>
+          </p>
+          <table border="1">
+            <thead>
+              <th>IdPedido</th>
+              <th>Item</th>
+              <th>quantidade</th>
+              <th>valorUnidade</th>
+              <th>Total</th>
+              <th>Status</th>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal" id="perfilModal">
+        <div class="modal-conteudo" id="modalPerfil">
+          <p id="perfil-fechar">
+            <button id="fechar-perfil" class="logout">&times;</button>
+          </p>
+          <h2>Informações do usuário</h2>
+          <form id="perfil-form">
+            <strong>Usuário</strong>
+            <p>
+              <input
+                type="text"
+                name="username"
+                id="perfil-username"
+                disabled
+              />
+            </p>
+            <strong>Email</strong>
+            <p>
+              <input type="email" name="email" id="perfil-email" disabled />
+            </p>
+            <strong>Função</strong>
+            <p>
+              <input type="text" name="funcao" id="perfil-funcao" disabled />
+            </p>
+            <strong>Senha</strong>
+            <p>
+              <input type="password" name="senha" id="perfil-senha" disabled />
+            </p>
+            <strong>Status</strong>
+            <p>
+              <input type="text" name="status" id="perfil-status" disabled />
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script>
+      function getCookie(name) {
+        const cookies = document.cookie.split("; ");
+        for (let cookie of cookies) {
+          const [key, value] = cookie.split("=");
+          console.log(value);
+
+          const final = value.split("path")[0];
+          if (key === name) return decodeURIComponent(final);
+        }
+      }
+
+      const username = getCookie("username");
+      const idFunc = getCookie("idFunc");
+      const bv = (document.getElementById(
+        `bv`
+      ).innerText = `Bem vindo(a) ${username}`);
+      // Modal de perfil
+      const perfilModal = document.getElementById("perfilModal");
+      const btnPerfil = document.querySelector(".ver-perfil");
+      const fecharPerfil = document.getElementById("fechar-perfil");
+
+      btnPerfil.onclick = function () {
+        fetch(`../querys.php?func=getFuncById&id=${idFunc}`)
+          .then((response) => {
+            if (!response.ok) throw new Error("Erro ao buscar usuário");
+            return response.json();
+          })
+          .then((user) => {
+            let user_data = user[0];
+            document.getElementById("perfil-username").value = username || "";
+            document.getElementById("perfil-email").value =
+              user_data.email || "";
+            document.getElementById("perfil-funcao").value =
+              user_data.funcao || "";
+            document.getElementById("perfil-senha").value =
+              user_data.senha || "";
+            document.getElementById("perfil-status").value =
+              user_data.status || "";
+            perfilModal.style.display = "block";
+          })
+          .catch((err) => {
+            console.error("Erro ao carregar perfil:", err);
+            alert("Erro ao carregar informações do usuário.");
+          });
+      };
+
+      fecharPerfil.onclick = function () {
+        perfilModal.style.display = "none";
+      };
+
+      window.addEventListener("click", function (event) {
+        if (event.target === perfilModal) {
+          perfilModal.style.display = "none";
+        }
+      });
+
+      function formatComanda(comandaId, mesa, subtotal, status) {
+        // Ponto de partida: <div class="comandas">
+        const containerComandas = document.querySelector(".comandas");
+
+        // Cria o <div class="comanda">
+        const divComandaWrapper = document.createElement("div");
+        divComandaWrapper.className = "comanda";
+
+        // Cria o <div id="comandaX">
+        const divComanda = document.createElement("div");
+        divComanda.id = `comanda${comandaId}`;
+
+        // Cria os elementos <p> com dados
+        const pComanda = document.createElement("p");
+        pComanda.textContent = `Comanda ${comandaId}`;
+
+        const pMesa = document.createElement("p");
+        pMesa.textContent = `Mesa: ${mesa}`;
+
+        const pStatus = document.createElement("p");
+        pStatus.textContent = `Status: ${status}`;
+
+        const pSubtotal = document.createElement("p");
+        pSubtotal.textContent = `Subtotal: R$ ${subtotal.toFixed(2)}`;
+
+        // Adiciona os <p> ao div da comanda
+        divComanda.appendChild(pComanda);
+        divComanda.appendChild(pMesa);
+        divComanda.appendChild(pStatus);
+        divComanda.appendChild(pSubtotal);
+
+        // Cria o botão
+        const buttonMore = document.createElement("button");
+        buttonMore.textContent = "Ver detalhes";
+        buttonMore.id = comandaId;
+        buttonMore.className = "abrirModal";
+
+        // Junta tudo dentro do .comanda
+        divComandaWrapper.appendChild(divComanda);
+        divComandaWrapper.appendChild(buttonMore);
+
+        // Adiciona o .comanda dentro do .comandas
+        containerComandas.appendChild(divComandaWrapper);
+      }
+      console.log(idFunc);
+
+      fetch(`../querys.php?func=ComandasFunc&id=${idFunc}`)
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then((data) => {
+          let comandaSubtotal = {};
+
+          data.forEach((produto) => {
+            if (comandaSubtotal[produto.comanda]) {
+              comandaSubtotal[produto.comanda].subtotal += parseFloat(
+                produto.subtotal || 0
+              );
+            } else {
+              comandaSubtotal[produto.comanda] = {
+                subtotal: parseFloat(produto.subtotal || 0),
+                status: produto.status,
+                mesa: produto.mesa,
+              };
+            }
+          });
+          console.log(comandaSubtotal);
+
+          // Chama formatComanda para cada comanda existente
+          for (const comandaId in comandaSubtotal) {
+            const { mesa, subtotal, status } = comandaSubtotal[comandaId];
+            formatComanda(comandaId, mesa, subtotal, status);
+          }
+          // Adiciona eventos aos botões após criá-los
+          const modal = document.getElementById("meuModal");
+          const botoes = document.querySelectorAll(".abrirModal");
+          const close = document.querySelector(".fechar");
+
+          // Clique no X fecha o modal
+          close.onclick = function () {
+            modal.style.display = "none";
+          };
+
+          // Clique fora do conteúdo fecha o modal
+          window.onclick = function (event) {
+            if (event.target === modal) {
+              modal.style.display = "none";
+            }
+          };
+          botoes.forEach((btn) => {
+            btn.onclick = function () {
+              const comandaId = btn.id; // Pega o ID da comanda a partir do botão clicado
+              modal.style.display = "block";
+
+              fetch(`../querys.php?func=Pedidos&id=${comandaId}`)
+                .then((response) => {
+                  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                  return response.json();
+                })
+                .then((data) => {
+                  const tbody = document.querySelector("#meuModal tbody");
+                  tbody.innerHTML = ""; // Limpa pedidos anteriores
+
+                  let statusAlteracoes = {}; // Guarda alterações feitas
+
+                  data.forEach((pedido) => {
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+      <td>${pedido.idPedido}</td>
+      <td>${pedido.Item}</td>
+      <td>${pedido.quantidade}</td>
+      <td>R$${pedido.valorUnidade}</td>
+      <td>R$${parseFloat(pedido.total).toFixed(2)}</td>
+      <td>
+        <select class="status-select" data-id="${pedido.idItemPedido}">
+          <option value="pendente" ${
+            pedido.status === "pendente" ? "selected" : ""
+          }>Pendente</option>
+          <option value="em_preparo" ${
+            pedido.status === "em_preparo" ? "selected" : ""
+          }>Em preparo</option>
+          <option value="pronto" ${
+            pedido.status === "pronto" ? "selected" : ""
+          }>Pronto</option>
+          <option value="entregue" ${
+            pedido.status === "entregue" ? "selected" : ""
+          }>Entregue</option>
+          <option value="cancelado" ${
+            pedido.status === "cancelado" ? "selected" : ""
+          }>Cancelado</option>
+        </select>
+      </td>
+    `;
+                    tbody.appendChild(row);
+                  });
+
+                  // Adiciona botões abaixo da tabela
+                  const modalContent =
+                    document.querySelector(".modal-conteudo");
+                  let actionsDiv = document.querySelector(".modal-actions");
+                  if (actionsDiv) actionsDiv.remove(); // Evita duplicar
+
+                  actionsDiv = document.createElement("div");
+                  actionsDiv.className = "modal-actions";
+                  actionsDiv.innerHTML = `
+    <button class="salvar">Salvar alterações</button>
+    <button class="cancelar">Cancelar</button>
+  `;
+                  modalContent.appendChild(actionsDiv);
+
+                  // Armazena alterações locais
+                  document
+                    .querySelectorAll(".status-select")
+                    .forEach((select) => {
+                      select.addEventListener("change", () => {
+                        const idPedido = select.getAttribute("data-id");
+                        const novoStatus = select.value;
+                        statusAlteracoes[idPedido] = novoStatus;
+                      });
+                    });
+
+                  // Salvar alterações
+                  actionsDiv
+                    .querySelector(".salvar")
+                    .addEventListener("click", () => {
+                      const updates = Object.entries(statusAlteracoes);
+                      if (updates.length === 0) {
+                        alert("Nenhuma alteração feita.");
+                        return;
+                      }
+
+                      Promise.all(
+                        updates.map(([id, status]) =>
+                          fetch(
+                            `../querys.php?func=PedidoAlt&pedId=${id}&newStatus=${status}`
+                          )
+                        )
+                      )
+                        .then((resps) => {
+                          const allOk = resps.every((res) => res.ok);
+                          console.log(allOk);
+                          if (allOk) {
+                            alert("Status atualizados com sucesso!");
+                            modal.style.display = "none";
+                          } else {
+                            alert("Erro ao atualizar alguns status.");
+                          }
+                        })
+                        .catch((err) => {
+                          console.error(err);
+                          alert("Erro ao atualizar pedidos.");
+                        });
+                    });
+
+                  // Cancelar alterações
+                  actionsDiv
+                    .querySelector(".cancelar")
+                    .addEventListener("click", () => {
+                      modal.style.display = "none";
+                    });
+                })
+
+                .catch((err) => console.error("Erro ao buscar pedidos:", err));
+            };
+          });
+        })
+        .catch((err) => console.error("Erro:", err));
+    </script>
+  </body>
+</html>

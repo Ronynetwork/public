@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" type="text/css" href="./style/style.css" />
+  </head>
+  <body>
+    <div id="main">
+      <form action="">
+        <p>Insira sua conta de Adiminstrador</p>
+        <input
+          type="text"
+          id="email"
+          placeholder="Ex: admin@admin.com"
+          required
+        />
+        <input type="password" id="senha" placeholder="Ex: 123456" required />
+      </form>
+      <button onclick="auth()">Entrar</button>
+    </div>
+    <script>
+      function auth() {
+        const email = document.getElementById("email").value;
+        const senha = document.getElementById("senha").value;
+
+        console.log("Email:", email, "Senha:", senha);
+        if (!email || !senha) {
+          alert("Por favor, preencha todos os campos.");
+          return;
+        }
+        // Codifica os valores para evitar problemas com caracteres especiais
+        const params = new URLSearchParams({
+          func: "Auth",
+          args: `${email},${senha}`,
+        });
+
+        console.log(params);
+
+        fetch(`querys.php?${params.toString()}`)
+          .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+          })
+          .then((data) => {
+            // redireciona se sucesso
+            if (Object.keys(data).length > 0) {
+              const username = data[0].nome;
+              const funcao = data[0].funcao;
+              const id = data[0].idFuncionario;
+              document.cookie = `username=${username} path=/; max-age=3600`;
+              document.cookie = `idFunc=${id} path=/; max-age=3600`;
+              console.log(2);
+
+              if (funcao == `gerente`) {
+                document.location.href = "./admin/index.html";
+              } else {
+                document.location.href = `funcionarios/`;
+              }
+            }
+          })
+          .catch((error) => {
+            console.error("Erro:", error);
+            alert("Erro ao autenticar.");
+          });
+      }
+    </script>
+  </body>
+</html>

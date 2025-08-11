@@ -1,0 +1,634 @@
+/* Reset e base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  background: #f0cb95;
+  overflow: hidden;
+  justify-content: center; /* centraliza horizontalmente */
+  align-items: center; /* centraliza verticalmente */
+  height: 100vh; /* garante que o body tenha altura da viewport */
+  margin: 0; /* remove margens padrão */
+}
+
+.bg-bubbles::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(#f4a261 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: moveDots 20s linear infinite;
+  opacity: 0.3;
+}
+
+@keyframes moveDots {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 100px 100px;
+  }
+}
+#navAdmin {
+  background-color: #f0e8dd;
+  color: black;
+  width: 200px;
+  height: 100vh;
+  flex-direction: column;
+  padding: 20px 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* sombra visível */
+  opacity: 0;
+  transform: translateX(-20px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+}
+
+#navAdmin.show {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+#navAdmin.hidden {
+  opacity: 0;
+  transform: translateX(-20px);
+  pointer-events: none;
+}
+
+.navButton {
+  background-color: transparent;
+  color: #000;
+  font-size: 20px;
+  padding: 5px 15px;
+}
+
+.navButton:hover {
+  color: white;
+}
+
+.nav-logo {
+  padding-top: 10px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-links a {
+  background-color: #f0cb95;
+  color: #000;
+  text-decoration: none;
+  font-size: 1.1rem;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: 0.3s ease;
+}
+
+.nav-links a:hover {
+  background-color: #c09c67;
+  scale: 1.05;
+}
+
+span {
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .nav-links {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+/* Parágrafos */
+p {
+  text-shadow: 1px 1px black;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+p.welcome {
+  font-size: 40px;
+}
+
+#welcome-text {
+  text-decoration: underline;
+}
+
+/* Campos de entrada */
+input {
+  border: 2px solid #000000;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 10px;
+  width: 80%;
+  border: none;
+  outline: none;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 1);
+}
+
+input:focus {
+  border: 2px solid rgb(104, 68, 3);
+}
+
+/* Botões */
+button {
+  background-color: rgb(194, 110, 13);
+  color: white;
+  border: 1px solid black;
+  border-radius: 5px;
+  padding: 10px 20px;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: all 300ms ease;
+  margin: 2px 4px;
+}
+
+button:hover {
+  background-color: black;
+  transform: scale(1.05);
+}
+
+/* Div genérica (se usada fora de #main) */
+div {
+  border-color: black;
+  border-width: 10px;
+}
+
+#main {
+  position: relative;
+  background-color: rgb(201, 124, 51);
+  width: 100%;
+  max-width: 500px;
+  padding: 60px;
+  text-align: center;
+  color: #fff;
+  border-radius: 10px;
+  box-shadow: 1px 3px 10px rgba(0, 0, 0, 0.5);
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* Camada de borda girando */
+#main::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  background: conic-gradient(
+    from 0deg,
+    black,
+    #fdd9b5,
+    #f4a261,
+    #e76f51,
+    black
+  );
+  border-radius: 14px;
+  z-index: -1;
+  animation: spinBorder 6s linear infinite;
+  transform-origin: center;
+}
+
+/* Mascara interior para manter conteúdo estático */
+#main::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  background-color: rgb(201, 124, 51);
+  border-radius: 10px;
+  z-index: -1;
+}
+
+@keyframes spinBorder {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Estilos específicos para a página inicial */
+
+.home-body {
+  background: #f1eadf;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.homepage-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  width: 100%;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-top: 10px;
+  box-shadow: 2px 5px 10px rgba(153, 100, 3, 0.5);
+}
+
+.homepage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  border: 1px solid black;
+  width: 100%;
+}
+
+.homepage-title {
+  margin: 0px;
+  font-size: 2em;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  padding: 10px 30%;
+  font-size: 30px;
+}
+
+.homepage-content {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  width: 90%;
+}
+
+.logout {
+  background-color: #f1eadf;
+  color: red;
+  border: 2px solid red;
+  border-radius: 5px;
+  height: 30px;
+  padding: 5px 20px;
+  cursor: pointer;
+  transition: all 300ms ease;
+}
+
+.logout:hover {
+  background-color: red;
+  color: white;
+}
+
+/* Comandas */
+.comanda-header {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  width: 100%;
+  margin: 20px 0px;
+  padding: 10px;
+}
+
+.comanda {
+  border: 1px solid black;
+  border-radius: 10px;
+  text-align: center;
+  margin: 10px;
+  padding: 20px;
+  width: 300px;
+  box-shadow: 2px 5px 5px rgba(153, 100, 3, 0.5);
+}
+.comandas {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* Pop-up */
+
+.modal {
+  display: none; /* começa escondido */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 999;
+
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-conteudo {
+  background-color: white;
+  margin: 15% auto;
+  padding: 20px;
+  border-radius: 10px;
+  width: min-content;
+  max-width: 800px;
+  box-shadow: 0 0 10px #000;
+  position: relative;
+}
+
+/* Estiliza a tabela do modal */
+.modal-conteudo table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 15px;
+}
+
+.modal-conteudo th,
+.modal-conteudo td {
+  padding: 10px;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+.modal-conteudo th {
+  background-color: #f2f2f2;
+}
+
+.modal-conteudo select {
+  padding: 5px;
+  border-radius: 4px;
+  border: 1px solid #999;
+}
+
+/* Botões de ação */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modal-actions button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.modal-actions .salvar {
+  background-color: #28a745;
+  color: white;
+}
+
+.modal-actions .cancelar {
+  background-color: #dc3545;
+  color: white;
+}
+
+.fechar {
+  color: red;
+  font-size: 20px;
+  padding: 2px 8px;
+  background: transparent;
+  border: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  cursor: pointer;
+}
+
+.fechar:hover {
+  background-color: red;
+  color: white;
+  align-items: end;
+  transform: scale(1.05);
+}
+
+/* Tabela */
+
+.tabela-pedidos {
+  width: min-content;
+  margin-top: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.tabela-cabecalho,
+.linha-pedido {
+  display: grid;
+  grid-template-columns: 150px 120px 100px 100px 100px; /* largura fixa */
+  align-items: center;
+  text-align: center;
+  padding: 10px 0;
+}
+
+.tabela-cabecalho-func,
+.tabela-cabecalho {
+  background-color: #f0f0f0;
+  font-weight: bold;
+  border-bottom: 2px solid #ccc;
+}
+
+.linha-funcionario,
+.linha-pedido {
+  background-color: #fff;
+  border-top: 1px solid #ddd;
+}
+
+.linha-pedido:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+/* Separadores verticais */
+.tabela-cabecalho > div,
+.linha-pedido > div {
+  border-right: 1px solid #ddd;
+  padding: 4px 8px;
+}
+
+.tabela-cabecalho > div:last-child,
+.linha-pedido > div:last-child {
+  border-right: none;
+}
+
+/* Botão */
+.st_comanda_button {
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Item com quebra de linha e alinhamento à esquerda */
+.linha-pedido > div:first-child {
+  text-align: left;
+  white-space: pre-line;
+  padding-left: 12px;
+}
+
+.tabela-cabecalho-func,
+.linha-funcionario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7 colunas flexíveis */
+  align-items: center;
+  text-align: center;
+  padding: 10px 0;
+  gap: 0px;
+  border-bottom: 1px solid #ccc;
+}
+
+.tabela-cabecalho-func {
+  font-weight: bold;
+  background-color: #f3f3f3;
+}
+
+#func_operations {
+  display: flex;
+  flex-direction: row;
+  width: 70%;
+  justify-content: space-between;
+}
+
+#adicionarFuncionarioBtn {
+  margin-top: 20px;
+  padding: 8px 16px;
+}
+
+.adicionar-funcionario {
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 5px;
+  margin-top: 10px;
+}
+
+.filtro-funcionarios {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+/* Botões padrão */
+.func_button,
+#adicionarFuncionarioBtn {
+  padding: 6px 14px;
+  height: 34px;
+  background-color: #c96e0d;
+  color: white;
+  border: 1px solid black;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Inputs */
+input#filtroNome,
+.adicionar-funcionario input,
+.adicionar-funcionario select {
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid #000000;
+  height: 34px;
+}
+
+#func_operations {
+  display: flex;
+  justify-content: space-between;
+  align-items: center; /* <-- Alinha verticalmente */
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.filtro-funcionarios {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.botao-adicionar {
+  display: flex;
+  align-items: center;
+}
+
+#addFuncTitle {
+  text-align: center;
+}
+
+.divButtons {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.tabela-func {
+  width: auto;
+  margin-top: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.modal-add {
+  background-color: white;
+  margin: 15% auto;
+  padding: 20px;
+  border-radius: 10px;
+  width: auto;
+  max-width: 800px;
+  box-shadow: 0 0 10px #000;
+  position: relative;
+}
+
+#modalEditarConteudo,
+#modalPerfil {
+  top: 10%;
+  width: 30%;
+  height: auto;
+  align-items: start;
+  margin: 0;
+  padding: 20px 50px;
+}
+
+#modalEditarFuncionario,
+#perfilModal {
+  justify-items: center;
+}
+
+h2 {
+  text-align: center;
+  padding-bottom: 5px;
+}
+
+#fechar-perfil {
+  background-color: white;
+}
+
+#fechar-perfil:hover {
+  background-color: red;
+}
+
+#perfil-fechar {
+  display: flex;
+  justify-content: end;
+}
+
+#modalEditarConteudo {
+  top: -5%;
+  bottom: 5%;
+}

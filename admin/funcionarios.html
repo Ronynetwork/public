@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Funcionários</title>
+    <link rel="stylesheet" href="../style/style.css" />
+  </head>
+  <body class="home-body">
+    <nav id="navAdmin" class="hidden">
+      <button class="navButton">&equiv;</button>
+      <div class="nav-logo">Bem vindo <span>Admin</span>!</div>
+      <div class="nav-links">
+        <a href="./">Comandas</a>
+        <a href="./funcionarios.html">Funcionários</a>
+        <a href="#financeiro">Financeiro</a>
+      </div>
+    </nav>
+    <div class="homepage">
+      <div class="homepage-header">
+        <button class="navButton">&equiv;</button>
+        <h1 class="homepage-title">Gestão de Funcionários</h1>
+        <button class="logout" onclick="window.location.href='../'">
+          Sair
+        </button>
+      </div>
+      <!-- FILTRAR FUNCIONÁRIOS -->
+      <div id="func_operations">
+        <div class="filtro-funcionarios">
+          <input
+            type="text"
+            id="filtroNome"
+            placeholder="Filtrar por nome..."
+          />
+          <button id="btnFiltrar" class="func_button">Filtrar</button>
+          <button id="btnLimpar" class="func_button">Limpar</button>
+        </div>
+        <div class="botao-adicionar">
+          <button id="toggleFormulario" class="func_button">
+            Adicionar Funcionário
+          </button>
+        </div>
+        <!-- MODAL DE ADIÇÃO DE FUNCIONÁRIO -->
+        <div id="modalAdicionar" class="modal">
+          <div class="modal-add">
+            <h3 id="addFuncTitle">Adicionar Novo Funcionário</h3>
+            <input type="text" id="nomeNovo" placeholder="Nome" required />
+            <input type="email" id="emailNovo" placeholder="Email" required />
+            <br />
+            <span>Função</span> <br />
+            <select id="funcaoNovo">
+              <option value="Gerente">Gerente</option>
+              <option value="Garçom">Garçom</option>
+              <option value="Cozinheiro">Cozinheiro(a)</option>
+              <option value="Recepcionista">Recepcionista</option></select
+            ><br />
+            <br />
+            <span>Status</span> <br />
+            <select id="statusNovo">
+              <option value="1">Ativo</option>
+              <option value="0">Inativo</option></select
+            ><br />
+            <input type="date" id="admissaoNovo" required />
+            <div class="divButtons">
+              <button id="btnAdicionar">Adicionar</button>
+              <button id="fecharModal">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabela-func">
+        <div class="tabela-cabecalho-func">
+          <div>Id</div>
+          <div>Nome</div>
+          <div>Email</div>
+          <div>Funcao</div>
+          <div>Situacao</div>
+          <div>Admissao</div>
+        </div>
+        <div class="tabela-corpo" id="corpoPedidos"></div>
+      </div>
+    </div>
+    <div class="modal" id="modalEditarFuncionario">
+      <div class="modal-conteudo" id="modalEditarConteudo">
+        <p>
+          <button id="fecharEditarFuncionario" class="logout">&times;</button>
+        </p>
+        <h2>Editar Funcionário</h2>
+        <form id="formEditarFuncionario">
+          <input type="hidden" id="edit-id" />
+
+          <p><strong>Nome</strong></p>
+          <input type="text" id="edit-nome" required />
+
+          <p><strong>Email</strong></p>
+          <input type="email" id="edit-email" required />
+
+          <p><strong>Senha</strong></p>
+          <input type="password" id="edit-senha" placeholder="Nova senha" />
+
+          <p><strong>Função</strong></p>
+          <select id="edit-funcao">
+            <option value="Gerente">Gerente</option>
+            <option value="Garçom">Garçom</option>
+            <option value="Cozinheiro">Cozinheiro(a)</option>
+            <option value="Recepcionista">Recepcionista</option>
+          </select>
+
+          <p><strong>Status</strong></p>
+          <select id="edit-status">
+            <option value="1">Ativo</option>
+            <option value="0">Inativo</option>
+          </select>
+
+          <p><strong>Data de Admissão</strong></p>
+          <input type="date" id="edit-admissao" required />
+
+          <button type="submit" id="atualizarFunc">Salvar Alterações</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const buttonNavs = document.querySelectorAll(".navButton");
+      const nav = document.getElementById("navAdmin");
+
+      buttonNavs.forEach((button) => {
+        button.addEventListener("click", () => {
+          nav.classList.toggle("show");
+          nav.classList.toggle("hidden");
+        });
+      });
+
+      window.onclick = function (event) {
+        if (
+          nav.classList.contains("show") && // só tenta fechar se estiver aberto
+          !nav.contains(event.target) &&
+          !event.target.classList.contains("navButton")
+        ) {
+          nav.classList.remove("show");
+          nav.classList.add("hidden");
+        }
+      };
+      fetch("../querys.php?func=getFunc")
+        .then((response) => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return response.json();
+        })
+        .then((data) => {
+          console.log(data);
+          const tbody = document.getElementById("corpoPedidos");
+          data.forEach((user) => {
+            const row = document.createElement("div");
+            row.className = "linha-funcionario";
+
+            row.innerHTML = `
+            <div>${user.idFuncionario}</div>
+            <div>${user.nome}</div>
+            <div>${user.email}</div>
+            <div>${user.funcao}</div>
+            <div>${user.status}</div>
+            <div>${user.data_admissao}</div>
+            <div><button class="editar-func" data-id="${user.idFuncionario}">Editar</button></div>
+          `;
+
+            tbody.appendChild(row);
+          });
+          document.querySelectorAll(".editar-func").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-id");
+              fetch(`../querys.php?func=getFuncById&id=${id}`)
+                .then((res) => res.json())
+                .then((data) => {
+                  const func = data[0]; // Assume que retorna um array com 1 objeto
+
+                  document.getElementById("edit-id").value = func.idFuncionario;
+                  document.getElementById("edit-nome").value = func.nome;
+                  document.getElementById("edit-email").value = func.email;
+                  document.getElementById("edit-funcao").value = func.funcao;
+                  document.getElementById("edit-status").value = func.status;
+                  document.getElementById("edit-admissao").value =
+                    func.data_admissao;
+                  document.getElementById("edit-senha").value = ""; // limpa senha
+
+                  document.getElementById(
+                    "modalEditarFuncionario"
+                  ).style.display = "flex";
+                });
+            });
+          });
+          document.getElementById("fecharEditarFuncionario").onclick = () => {
+            document.getElementById("modalEditarFuncionario").style.display =
+              "none";
+          };
+          document
+            .getElementById("formEditarFuncionario")
+            .addEventListener("submit", (e) => {
+              e.preventDefault();
+
+              const id = document.getElementById("edit-id").value;
+              const nome = document.getElementById("edit-nome").value;
+              const email = document.getElementById("edit-email").value;
+              const senha = document.getElementById("edit-senha").value;
+              const funcao = document.getElementById("edit-funcao").value;
+              const status = document.getElementById("edit-status").value;
+
+              const params = new URLSearchParams({
+                func: "updateFunc",
+                id: id,
+                nome: nome,
+                email: email,
+                senha: senha,
+                funcao: funcao,
+                status: status,
+              });
+
+              console.log(params);
+
+              fetch(`../querys.php?${params.toString()}`)
+                .then((res) => {
+                  if (!res.ok) throw new Error("Erro ao atualizar.");
+                  return res.json();
+                })
+                .then(() => {
+                  alert("Funcionário atualizado com sucesso!");
+                  location.reload();
+                })
+                .catch((err) => {
+                  console.error(err);
+                  alert("Erro ao atualizar funcionário.");
+                });
+            });
+        });
+      // FILTRAR POR NOME
+      document.getElementById("btnFiltrar").addEventListener("click", () => {
+        const filtro = document
+          .getElementById("filtroNome")
+          .value.toLowerCase();
+        const linhas = document.querySelectorAll(".linha-funcionario");
+
+        linhas.forEach((linha) => {
+          const nome = linha.children[1].textContent.toLowerCase();
+          linha.style.display = nome.includes(filtro) ? "grid" : "none";
+        });
+      });
+
+      document.getElementById("btnLimpar").addEventListener("click", () => {
+        document.getElementById("filtroNome").value = "";
+        document.querySelectorAll(".linha-funcionario").forEach((linha) => {
+          linha.style.display = "grid";
+        });
+      });
+
+      // ADICIONAR FUNCIONÁRIO
+      document.getElementById("btnAdicionar").addEventListener("click", () => {
+        const nome = document.getElementById("nomeNovo").value;
+        const email = document.getElementById("emailNovo").value;
+        const funcao = document.getElementById("funcaoNovo").value;
+        const admissao = document.getElementById("admissaoNovo").value;
+        const status = document.getElementById("statusNovo").value;
+
+        if (!nome || !email || !funcao || !admissao) {
+          alert("Preencha todos os campos!");
+          return;
+        }
+
+        const params = new URLSearchParams();
+        params.append("func", "addFunc");
+        params.append("nome", nome);
+        params.append("email", email);
+        params.append("funcao", funcao);
+        params.append("data_admissao", admissao);
+        params.append("status", status);
+        console.log(params);
+
+        fetch(`../querys.php?${params.toString()}`)
+          .then((response) => {
+            if (!response.ok) throw new Error("Erro ao adicionar funcionário.");
+            return response.json();
+          })
+          .then((data) => {
+            alert("Funcionário adicionado com sucesso!");
+            location.reload(); // Recarrega a lista
+          })
+          .catch((err) => {
+            console.error(err);
+            alert("Erro ao adicionar.");
+          });
+      });
+      // BOTÃO MOSTRAR MODAL
+      document
+        .getElementById("toggleFormulario")
+        .addEventListener("click", () => {
+          document.getElementById("modalAdicionar").style.display = "flex";
+        });
+
+      // BOTÃO FECHAR MODAL
+      document.getElementById("fecharModal").addEventListener("click", () => {
+        document.getElementById("modalAdicionar").style.display = "none";
+      });
+    </script>
+  </body>
+</html>
